@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TG OS Online Shop</title>
+    <script src="https://telegram.org/js/telegram-webapps.js"></script>
+    <style>
+        /* Mobile View App Layout အတွက် CSS */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f7;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Header & Status Bar */
+        .app-header {
+            background: linear-gradient(135deg, #ff7e5f, #feb47b); /* ပုံထဲကလို Gradient ကာလာ */
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Main Content area (Iframes) */
+        .app-content {
+            flex: 1;
+            position: relative;
+            margin-bottom: 60px; /* Bottom Nav အတွက် နေရာချန်ထားတာ */
+        }
+
+        .tab-panel {
+            display: none;
+            width: 100%;
+            height: 100%;
+            border: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Bottom Navigation Bar (အောက်ခြေ ၃ ခု) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            height: 100%;
+            color: #7f8c8d;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .nav-item .nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        /* Active ဖြစ်နေတဲ့ Tab ကို အရောင်လင်းပေးတာ */
+        .nav-item.active {
+            color: #ff7e5f; 
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <span id="user-greeting">👋 Hi, Guest</span>
+        <span id="clock">12:00 PM</span>
+    </div>
+
+    <div class="app-content">
+        <iframe id="panel-products" class="tab-panel active" src="shop.html"></iframe>
+
+        <iframe id="panel-cart" class="tab-panel" src="cart.html"></iframe>
+
+        <iframe id="panel-address" class="tab-panel" src="address.html"></iframe>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('products', this)">
+            <div class="nav-icon">🛍️</div>
+            <div>ပစ္စည်းစာရင်း</div>
+        </div>
+        <div class="nav-item" onclick="switchTab('cart', this)">
+            <div class="nav-icon">🛒</div>
+            <div>ဈေးခြင်းတောင်း</div>
+        </div>
+        <div class="nav-item" onclick="switchTab('address', this)">
+            <div class="nav-icon">📍</div>
+            <div>လိပ်စာထည့်ရန်</div>
+        </div>
+    </div>
+
+    <script>
+        // ၁။ Telegram Web App စတင်ခြင်း
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Mini App ကို ဖုန်းမျက်နှာပြင်အပြည့် ချဲ့လိုက်တာ
+
+        // Telegram User Name ယူခြင်း
+        const userName = tg.initDataUnsafe?.user?.first_name || "Guest";
+        document.getElementById('user-greeting').innerText = `👋 Hi, ${userName}`;
+
+        // ၂။ Tab ပြောင်းလဲပေးမည့် Function
+        function switchTab(tabName, element) {
+            // Panels အားလုံးကို အရင်ဖျောက်မယ်
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // Nav Items အားလုံးရဲ့ Active Color ကို ဖြုတ်မယ်
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // နှိပ်လိုက်တဲ့ Tab ကို Active လုပ်ပြီး ပြပေးမယ်
+            document.getElementById(`panel-${tabName}`).classList.add('active');
+            element.classList.add('active');
+        }
+
+        // ၃။ နာရီ Update လုပ်ပေးမည့် Logic
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
